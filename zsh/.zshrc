@@ -179,7 +179,7 @@ export VISUAL=nvim
 # every session you start has one (claude-sessions lists only named sessions).
 # Programs that run claude (Legion, hindsight) call the real binary, not this.
 claude() {
-  local -a base=(--verbose --add-dir $HOME/@)
+  local -a base=(--add-dir $HOME/@)
   local arg
   local has_own_name_or_resume=0
   for arg in "$@"; do
