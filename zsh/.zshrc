@@ -1,21 +1,3 @@
-# Machine picker (Ghostty and kitty): every new tab/split asks which machine to
-# open on. Kept at the top so it shows before oh-my-zsh and nvm load. Runs only
-# where ~/.config/machine-pick/machines.zsh exists, never inside ssh, and never
-# in a shell started from an already-picked pane. MACHINE_PICKER=0 turns it off.
-# In kitty it connects with `kitten ssh`, which copies kitty's terminfo to the
-# remote (what Ghostty's ssh-terminfo does), so the remote shell renders right.
-if [[ -o interactive && ( $TERM_PROGRAM == ghostty || -n $KITTY_WINDOW_ID ) \
-      && -z $SSH_CONNECTION && -z $MACHINE_PICKED && $MACHINE_PICKER != 0 \
-      && -f $HOME/.config/machine-pick/machines.zsh ]]; then
-  export MACHINE_PICKED=1
-  _mp_target=$($HOME/.local/bin/machine-pick)
-  if [[ -n $_mp_target ]]; then
-    [[ -n $KITTY_WINDOW_ID ]] && exec kitten ssh $_mp_target
-    exec ssh $_mp_target
-  fi
-  unset _mp_target
-fi
-
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
 
@@ -175,34 +157,8 @@ fi
 export EDITOR=nvim
 export VISUAL=nvim
 
-# claude: asks for a session name when you start a new session yourself, so
-# every session you start has one (claude-sessions lists only named sessions).
-# Programs that run claude (Legion, hindsight) call the real binary, not this.
-claude() {
-  local -a base=(--add-dir $HOME/@)
-  local arg
-  local has_own_name_or_resume=0
-  for arg in "$@"; do
-    case $arg in
-      -n|--name|--name=*|-r|--resume|--resume=*|-c|--continue|-p|--print|-h|--help|-v|--version)
-        has_own_name_or_resume=1 ;;
-    esac
-  done
-  local is_subcommand=0
-  case $1 in
-    agents|attach|auth|auto-mode|doctor|gateway|import|install|logs|mcp|plugin|plugins|purge|respawn|rm|setup-token|stop|kill|ultrareview|update|upgrade)
-      is_subcommand=1 ;;
-  esac
-  if (( has_own_name_or_resume || is_subcommand )) || [[ ! -t 0 ]]; then
-    command claude $base "$@"
-    return
-  fi
-  local name=""
-  while [[ -z ${name// } ]]; do
-    read "name?session name: " || return 130
-  done
-  command claude $base --name "$name" "$@"
-}
+# claude: always let it reach everything in ~/@
+alias claude='claude --add-dir ~/@'
 
 # Search and resume named Claude sessions
 alias cs="claude-sessions"

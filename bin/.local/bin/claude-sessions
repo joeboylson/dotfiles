@@ -7,7 +7,7 @@
   ctrl-x  hide the session from this list (the session itself is kept)
   esc     quit
 
-Only named sessions are shown (your `claude` shortcut asks for a name);
+Only named sessions are shown (`claude --name`, or /rename in a session);
 `claude-sessions --all` shows every session, including Legion and hindsight runs.
 
 Session info is cached in ~/.cache/claude-sessions.json and only re-read
